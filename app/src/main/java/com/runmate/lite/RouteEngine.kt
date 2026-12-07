@@ -117,8 +117,8 @@ class RouteEngine(
         val x = p[0] + nx * offset + jx
         val y = p[1] + ny * offset + jy
 
-        lat = lat0 + y / M_PER_DEG_LAT
-        lon = lon0 + x / (M_PER_DEG_LAT * cos(Math.toRadians(lat0)))
+        lat = lat0 + (Prefs.offLatM + y) / M_PER_DEG_LAT
+        lon = lon0 + (Prefs.offLonM + x) / (M_PER_DEG_LAT * cos(Math.toRadians(lat0)))
         bearing = p[4]
     }
 

@@ -46,6 +46,8 @@ class MockLocationService : Service() {
     private var running = false
     private var gpsAdded = false
     private var netAdded = false
+    /** 刷脸提示的有效期（elapsedRealtime），0 表示无 */
+    private var faceUntil = 0L
 
     private val loop = object : Runnable {
         override fun run() {
@@ -97,8 +99,10 @@ class MockLocationService : Service() {
             return START_NOT_STICKY
         }
 
-        ticker = CadenceTicker(this, Prefs.spm).also { it.start() }
-        cam = CamWatcher(this).also { it.start() }
+        ticker = CadenceTicker(Prefs.spm).also { it.start() }
+        cam = CamWatcher(this) {
+            faceUntil = SystemClock.elapsedRealtime() + 20_000
+        }.also { it.start() }
 
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "runmate:trip").also {
@@ -229,19 +233,23 @@ class MockLocationService : Service() {
     }
 
     private fun notifyProgress(e: RouteEngine, tk: CadenceTicker?, tSec: Double) {
+        val needFace = faceUntil > 0 && SystemClock.elapsedRealtime() < faceUntil
         val info = TripInfo(
             traveledM = e.traveled,
             speedMps = e.speedMps,
             steps = tk?.steps ?: 0,
             expectedSteps = tk?.expectedSteps(tSec) ?: 0.0,
             running = true,
-            finished = e.finished
+            finished = e.finished,
+            needFace = needFace
         )
         TripBus.listener?.invoke(info)
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val text = String.format(
-            "%.2f km · %s · 步 %d", info.km, info.paceText, info.steps
-        )
+        val text = if (needFace) {
+            "现在该刷脸了"
+        } else {
+            String.format("%.2f km · %s · 步 %d", info.km, info.paceText, info.steps)
+        }
         nm.notify(NOTIF_ID, buildNotification(text))
     }
 

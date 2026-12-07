@@ -2,7 +2,8 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFF7F7F7">
+    android:background="#FFF3F4F6"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -10,30 +11,146 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- ===== 状态卡片 ===== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFFFFFFF"
+            android:padding="18dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="true">
+
+                <TextView
+                    android:id="@+id/tvKm"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0.00"
+                    android:textSize="42sp"
+                    android:textStyle="bold"
+                    android:textColor="#FF1B5E20" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginBottom="6dp"
+                    android:layout_gravity="bottom"
+                    android:text="km"
+                    android:textSize="16sp"
+                    android:textColor="#FF6B7280" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="end">
+
+                    <TextView
+                        android:id="@+id/tvPace"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--'--&quot;"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        android:textColor="#FF111827" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="配速 /km"
+                        android:textSize="11sp"
+                        android:textColor="#FF6B7280" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvSteps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="步数 0 / 应有 0"
+                android:textSize="15sp"
+                android:textColor="#FF374151" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <View
+                    android:id="@+id/dotBeat"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:background="@drawable/dot" />
+
+                <TextView
+                    android:id="@+id/tvStatus"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:text="未开始"
+                    android:textSize="15sp"
+                    android:textColor="#FF111827" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvFace"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:padding="10dp"
+                android:text="检测到相机被占用时会在这里提示刷脸"
+                android:textSize="14sp"
+                android:textColor="#FF6B7280"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- ===== 参数 ===== -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="6dp"
             android:text="跑道参数"
+            android:textSize="13sp"
             android:textStyle="bold"
-            android:textSize="16sp" />
+            android:textColor="#FF6B7280" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
+
             <EditText
                 android:id="@+id/etLat"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:inputType="numberDecimal"
+                android:textSize="14sp"
                 android:hint="中心纬度" />
+
             <EditText
                 android:id="@+id/etLon"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:layout_marginStart="8dp"
                 android:inputType="numberDecimal"
+                android:textSize="14sp"
                 android:hint="中心经度" />
         </LinearLayout>
 
@@ -41,19 +158,24 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
+
             <EditText
                 android:id="@+id/etSpeed"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:inputType="numberDecimal"
+                android:textSize="14sp"
                 android:hint="速度 km/h" />
+
             <EditText
                 android:id="@+id/etTarget"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:layout_marginStart="8dp"
                 android:inputType="numberDecimal"
+                android:textSize="14sp"
                 android:hint="目标里程 m" />
         </LinearLayout>
 
@@ -61,19 +183,24 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
+
             <EditText
                 android:id="@+id/etLane"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:inputType="number"
+                android:textSize="14sp"
                 android:hint="道次 1-8" />
+
             <EditText
                 android:id="@+id/etSpm"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:layout_marginStart="8dp"
                 android:inputType="number"
+                android:textSize="14sp"
                 android:hint="步频 spm" />
         </LinearLayout>
 
@@ -81,19 +208,95 @@
             android:id="@+id/cbClockwise"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textSize="14sp"
             android:text="顺时针（取消则逆时针）" />
 
         <CheckBox
             android:id="@+id/cbNetwork"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="同时接管 network provider（高德融合定位用）" />
+            android:textSize="14sp"
+            android:text="同时接管 network provider" />
+
+        <!-- ===== 位置微调 ===== -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="6dp"
+            android:text="位置微调（米）"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#FF6B7280" />
+
+        <TextView
+            android:id="@+id/tvOffset"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="偏移 北 0.0 m / 东 0.0 m"
+            android:textSize="13sp"
+            android:textColor="#FF374151" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnLeft"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="← 5m" />
+
+            <Button
+                android:id="@+id/btnUp"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:text="↑ 5m" />
+
+            <Button
+                android:id="@+id/btnDown"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:text="↓ 5m" />
+
+            <Button
+                android:id="@+id/btnRight"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:text="→ 5m" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnResetOff"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="偏移归零" />
+
+        <!-- ===== 准备步骤 ===== -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="6dp"
+            android:text="准备"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#FF6B7280" />
 
         <Button
             android:id="@+id/btnMockSetting"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="① 打开开发者选项（选本应用为模拟位置）" />
+            android:text="① 选择本应用为模拟位置" />
 
         <Button
             android:id="@+id/btnBattery"
@@ -105,49 +308,41 @@
             android:id="@+id/btnSelf"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="③ 自检（看是否拿到模拟位置授权）" />
+            android:text="③ 自检" />
 
+        <!-- ===== 主按钮 ===== -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="8dp">
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
             <Button
                 android:id="@+id/btnStart"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="56dp"
                 android:layout_weight="1"
+                android:textSize="17sp"
                 android:text="开始" />
+
             <Button
                 android:id="@+id/btnStop"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="56dp"
                 android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:textSize="17sp"
                 android:text="停止" />
         </LinearLayout>
 
         <TextView
-            android:id="@+id/tvStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:textSize="18sp"
-            android:text="未开始" />
-
-        <TextView
-            android:id="@+id/tvSteps"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textSize="16sp"
-            android:text="步数 0 / 应有 0" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
             android:textSize="12sp"
-            android:textColor="#FF666666"
-            android:text="提示：开始跑步后把手机装进布袋，跟随震动节拍上下提放。刷脸时本应用会震动三次长提醒。" />
+            android:lineSpacingExtra="3dp"
+            android:textColor="#FF9CA3AF"
+            android:text="提示：本应用已不再发出震动。界面上的灰点会按步频闪动，跟着节奏上下提放手机即可。\n跑偏时先用方向键每次 5 m 微调，直到高德上的蓝点落在跑道上，偏移会被记住。" />
     </LinearLayout>
 </ScrollView>
