@@ -105,7 +105,7 @@ class RouteEngine(
             nextDropAt += Random.nextDouble(380.0, 425.0)
         }
 
-        val s = startOffset + if (clockwise) traveled else -traveled
+        val s = startOffset + if (clockwise) -traveled else traveled
         // sample 返回 [x, y, tx, ty, bearingDeg]
         val p = geo.sample(s)
         val offset = laneOffset(tSec)
@@ -119,7 +119,8 @@ class RouteEngine(
 
         lat = lat0 + (Prefs.offLatM + y) / M_PER_DEG_LAT
         lon = lon0 + (Prefs.offLonM + x) / (M_PER_DEG_LAT * cos(Math.toRadians(lat0)))
-        bearing = p[4]
+        // 几何按逆时针生成；顺时针跑时航向要转 180°
+        bearing = if (clockwise) (p[4] + 180.0) % 360.0 else p[4]
     }
 
     fun laps(): Double = if (geo.lap <= 0.0) 0.0 else traveled / geo.lap

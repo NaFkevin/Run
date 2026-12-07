@@ -1,5 +1,6 @@
 package com.runmate.lite
 
+import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -8,7 +9,13 @@ import kotlin.math.sqrt
 
 /**
  * 标准 400 m 跑道几何：直道 84.39 m × 2 + 弯道半径 36.5 m。
- * 顶点按顺时针顺序生成（x 向东、y 向北，单位 m，原点在场地中心）。
+ *
+ * 坐标系：x 向东、y 向北，原点在场地几何中心，单位米。
+ * 场地长轴沿**南北**方向（两条直道在东、西两侧）——这是国内田径场的标准朝向，
+ * 也是沈阳航空航天大学北区操场的实测朝向（OSM 内场 109.1 m × 69.5 m）。
+ * 实测长轴偏 0.6°（北端略偏东），用 ROT_DEG 补偿。
+ *
+ * 顶点按逆时针顺序生成。
  */
 class TrackGeometry(val lane: Int) {
 
@@ -16,6 +23,9 @@ class TrackGeometry(val lane: Int) {
         const val STRAIGHT = 84.39
         const val R0 = 36.5
         const val LANE_W = 1.22
+
+        /** 长轴相对正北的偏角（度），负值表示顺时针偏。实测 -0.6° */
+        const val ROT_DEG = -0.6
     }
 
     private val r: Double = R0 + LANE_W * (lane.coerceIn(1, 8) - 1)
@@ -29,34 +39,40 @@ class TrackGeometry(val lane: Int) {
     init {
         val px = ArrayList<Double>(40)
         val py = ArrayList<Double>(40)
+        val half = STRAIGHT / 2
 
-        // 1) 下直道：(-S/2,-r) -> (+S/2,-r)，8 个点
+        // 1) 东直道：(+r, -S/2) -> (+r, +S/2)
         for (i in 0 until 8) {
             val t = i / 7.0
-            px.add(-STRAIGHT / 2 + STRAIGHT * t)
-            py.add(-r)
+            px.add(r)
+            py.add(-half + STRAIGHT * t)
         }
-        // 2) 右弯：圆心 (S/2,0)，-90° -> +90°，10 个点（含两端）
+        // 2) 北弯：圆心 (0, +S/2)，0° -> 180°
         for (i in 1..10) {
-            val a = -Math.PI / 2 + Math.PI * (i / 10.0)
-            px.add(STRAIGHT / 2 + r * cos(a))
-            py.add(r * sin(a))
+            val a = PI * (i / 10.0)
+            px.add(r * cos(a))
+            py.add(half + r * sin(a))
         }
-        // 3) 上直道：(+S/2,+r) -> (-S/2,+r)，中间 7 个点
+        // 3) 西直道：(-r, +S/2) -> (-r, -S/2)
         for (i in 1 until 8) {
             val t = i / 7.0
-            px.add(STRAIGHT / 2 - STRAIGHT * t)
-            py.add(r)
+            px.add(-r)
+            py.add(half - STRAIGHT * t)
         }
-        // 4) 左弯：圆心 (-S/2,0)，+90° -> +270°，10 个点
+        // 4) 南弯：圆心 (0, -S/2)，180° -> 360°
         for (i in 1..10) {
-            val a = Math.PI / 2 + Math.PI * (i / 10.0)
-            px.add(-STRAIGHT / 2 + r * cos(a))
-            py.add(r * sin(a))
+            val a = PI + PI * (i / 10.0)
+            px.add(r * cos(a))
+            py.add(-half + r * sin(a))
         }
 
-        xs = px.toDoubleArray()
-        ys = py.toDoubleArray()
+        // 整体旋转到实际朝向
+        val rot = Math.toRadians(ROT_DEG)
+        val cr = cos(rot)
+        val sr = sin(rot)
+        xs = DoubleArray(px.size) { i -> px[i] * cr - py[i] * sr }
+        ys = DoubleArray(py.size) { i -> px[i] * sr + py[i] * cr }
+
         val n = xs.size
         cum = DoubleArray(n + 1)
         for (i in 0 until n) {
@@ -85,6 +101,7 @@ class TrackGeometry(val lane: Int) {
 
     /**
      * 采样：返回 [x, y, 单位切向 dx, 单位切向 dy, 航向角(度)]
+     * 航向角 = atan2(东分量, 北分量)，与 android.location.Location.getBearing 一致。
      */
     fun sample(sIn: Double): DoubleArray {
         val s = wrap(sIn)
@@ -99,7 +116,7 @@ class TrackGeometry(val lane: Int) {
         val len = sqrt(dx * dx + dy * dy).coerceAtLeast(1e-9)
         dx /= len
         dy /= len
-        val bearing = ((Math.toDegrees(atan2(dx, dy)) + 360.0) % 360.0).toFloat()
-        return doubleArrayOf(x, y, dx, dy, bearing.toDouble())
+        val bearing = ((Math.toDegrees(atan2(dx, dy)) + 360.0) % 360.0)
+        return doubleArrayOf(x, y, dx, dy, bearing)
     }
 }
