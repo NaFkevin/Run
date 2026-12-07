@@ -127,9 +127,8 @@ class MockLocationService : Service() {
                 LocationManager.GPS_PROVIDER,
                 false, false, false, false,
                 true, true, true,
-                PowerManager.POWER_LOW_ON_SCREEN,
-                Criteria.ACCURACY_FINE
-            )
+                Criteria.POWER_LOW,
+                Criteria.ACCURACY_FINE            )
             lm.setTestProviderEnabled(LocationManager.GPS_PROVIDER, true)
             gpsAdded = true
             true
@@ -147,7 +146,7 @@ class MockLocationService : Service() {
                     LocationManager.NETWORK_PROVIDER,
                     false, false, false, false,
                     true, true, true,
-                    PowerManager.POWER_LOW_ON_SCREEN,
+                    Criteria.POWER_LOW,
                     Criteria.ACCURACY_COARSE
                 )
                 lm.setTestProviderEnabled(LocationManager.NETWORK_PROVIDER, true)
@@ -206,15 +205,22 @@ class MockLocationService : Service() {
         }
     }
 
+    @Suppress("DEPRECATION")
+    private fun newBuilder(): Notification.Builder =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, CH_ID)
+        } else {
+            Notification.Builder(this)
+        }
+
     private fun buildNotification(text: String): Notification {
         val pi = PendingIntent.getActivity(
             this, 0,
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            Notification.Builder(this, CH_ID) else @Suppress("DEPRECATION") Notification.Builder(this)
-        return b.setContentTitle("RunMate Lite")
+        return newBuilder()
+            .setContentTitle("RunMate Lite")
             .setContentText(text)
             .setSmallIcon(android.R.drawable.ic_menu_directions)
             .setContentIntent(pi)

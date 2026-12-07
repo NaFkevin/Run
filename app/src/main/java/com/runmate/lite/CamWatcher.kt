@@ -22,8 +22,8 @@ class CamWatcher(private val ctx: Context) {
     private var registered = false
 
     private val cb = object : CameraManager.AvailabilityCallback() {
+        // 有应用独占相机（= 正在刷脸）时回调
         override fun onCameraUnavailable(cameraId: String) = fire()
-        override fun onCameraOpened(cameraId: String) = fire()
     }
 
     fun start() {
