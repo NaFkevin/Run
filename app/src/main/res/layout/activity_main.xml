@@ -101,6 +101,12 @@
             android:layout_height="wrap_content"
             android:text="② 忽略电池优化" />
 
+        <Button
+            android:id="@+id/btnSelf"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="③ 自检（看是否拿到模拟位置授权）" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

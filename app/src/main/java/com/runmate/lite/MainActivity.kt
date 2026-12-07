@@ -3,12 +3,15 @@ package com.runmate.lite
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.AppOpsManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.Process
 import android.provider.Settings
 import android.widget.Button
 import android.widget.CheckBox
@@ -61,6 +64,9 @@ class MainActivity : Activity() {
         }
         findViewById<Button>(R.id.btnBattery).setOnClickListener {
             requestIgnoreBattery()
+        }
+        findViewById<Button>(R.id.btnSelf).setOnClickListener {
+            selfCheck()
         }
     }
 
@@ -165,6 +171,49 @@ class MainActivity : Activity() {
             startActivity(Intent(Settings.ACTION_SETTINGS))
         } catch (_: Exception) {
         }
+    }
+
+    // ---------- 自检 ----------
+
+    @Suppress("DEPRECATION")
+    private fun selfCheck() {
+        val am = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            am.unsafeCheckOpNoThrow("android:mock_location", Process.myUid(), packageName)
+        } else {
+            am.checkOpNoThrow("android:mock_location", Process.myUid(), packageName)
+        }
+        val mockText = when (mode) {
+            AppOpsManager.MODE_ALLOWED -> "已授权（可以用了）"
+            AppOpsManager.MODE_ERRORED -> "被拒绝"
+            AppOpsManager.MODE_IGNORED -> "被忽略"
+            else -> "未设置（默认拒绝）"
+        }
+        val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+        val dev = Settings.Global.getInt(
+            contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0
+        ) == 1
+        val cur = try {
+            Settings.Secure.getString(contentResolver, "mock_location") ?: "(空)"
+        } catch (_: Exception) {
+            "(读不到)"
+        }
+        val msg = buildString {
+            appendLine("包名：$packageName")
+            appendLine("模拟位置授权：$mockText")
+            appendLine("定位权限：${if (fine) "已授予" else "未授予"}")
+            appendLine("开发者选项：${if (dev) "已开启" else "已关闭（不影响）"}")
+            appendLine("系统记录的模拟应用：$cur")
+            appendLine()
+            append("若上面是「未设置」，说明系统还没把这个包放进授权范围。")
+        }
+        AlertDialog.Builder(this)
+            .setTitle("自检结果")
+            .setMessage(msg)
+            .setPositiveButton("去开发者选项") { _, _ -> openMockLocationSettings() }
+            .setNegativeButton("知道了", null)
+            .show()
     }
 
     private fun requestIgnoreBattery() {
